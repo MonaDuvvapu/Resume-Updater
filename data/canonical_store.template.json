@@ -1,0 +1,86 @@
+{
+  "metadata": {
+    "owner": "Your Name",
+    "last_updated": "1970-01-01",
+    "source": "Local AI coding assistant transcript history",
+    "notes": [
+      "This is the canonical source of truth for Resume Pointers.",
+      "Generated views should be treated as derived files and can be rebuilt from this store.",
+      "Prefer updating this file and rebuilding outputs instead of editing multiple source files by hand."
+    ]
+  },
+  "resume": {
+    "notes": [
+      "This file is the editable source of truth for role-based resume pointers.",
+      "Each role is ranked into strongest, supporting, and niche bullets so job tailoring is faster.",
+      "Only include bullets that are defensible from project work visible in imported source history."
+    ],
+    "roles": [
+      {
+        "name": "DevOps Engineer",
+        "strongest": [],
+        "supporting": [],
+        "niche": []
+      },
+      {
+        "name": "Site Reliability Engineer",
+        "strongest": [],
+        "supporting": [],
+        "niche": []
+      },
+      {
+        "name": "Systems Engineer",
+        "strongest": [],
+        "supporting": [],
+        "niche": []
+      },
+      {
+        "name": "Analyst",
+        "strongest": [],
+        "supporting": [],
+        "niche": []
+      },
+      {
+        "name": "Infrastructure Engineer",
+        "strongest": [],
+        "supporting": [],
+        "niche": []
+      },
+      {
+        "name": "AI Usage",
+        "strongest": [],
+        "supporting": [],
+        "niche": []
+      }
+    ]
+  },
+  "project_details": {
+    "notes": [
+      "Track concise project summaries and concrete implementation notes here.",
+      "Keep details credible and supported by imported evidence."
+    ],
+    "projects": []
+  },
+  "skills_topics": {
+    "notes": [
+      "Track technical and operational topics to know under each skill.",
+      "Use this section for preparation, interview review, and growth planning."
+    ],
+    "skills": []
+  },
+  "automation_log": {
+    "notes": [
+      "This section records evidence that the daily automation ran and what it changed.",
+      "Use success, partial, or error as statuses."
+    ],
+    "automation_id": "resume-pointers-daily",
+    "runs": []
+  },
+  "source_checkpoints": {
+    "notes": [
+      "This section records the last imported timestamp per source so daily scans can stay incremental.",
+      "Source checkpoints should advance only after successful imports from that source."
+    ],
+    "sources": {}
+  }
+}

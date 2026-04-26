@@ -1,0 +1,15 @@
+[project]
+name = "resume-pointers"
+version = "0.1.0"
+description = "Career-memory project that turns Codex work history into structured resume, project, skills, and automation documents."
+requires-python = ">=3.9"
+dependencies = [
+  "python-docx>=1.1,<2",
+]
+
+[project.scripts]
+resume-pointers = "resume_pointers.cli:main"
+resume-pointers-mcp = "resume_pointers.mcp_server:main"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

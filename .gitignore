@@ -1,0 +1,12 @@
+.DS_Store
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# Local user configuration and data
+config/config.json
+data/canonical_store.json
+
+# Generated artifacts
+generated/
