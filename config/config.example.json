@@ -2,13 +2,13 @@
   "paths": {
     "codex_history": "~/.codex/sessions",
     "copilot_workspace_storage": "~/Library/Application Support/Code/User/workspaceStorage",
-    "cursor_history": "~/Library/Application Support/Cursor/User/workspaceStorage",
+    "cursor_history": "~/.cursor/projects",
     "claude_code_history": "~/.claude/projects",
     "output_dir": "generated",
     "launch_agents_dir": "~/Library/LaunchAgents"
   },
   "launch_agent": {
-    "label": "com.sduvvapu.resume-pointers.daily",
+    "label": "com.resume-pointers.daily",
     "run_at_load": true,
     "schedule": {
       "hour": 8,

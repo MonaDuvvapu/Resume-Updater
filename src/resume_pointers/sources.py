@@ -3,6 +3,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from pathlib import Path
 
+from .cursor import scan_cursor_transcripts
 from .codex import scan_codex_sessions
 from .config import get_optional_path_setting, list_enabled_sources
 from .copilot import scan_copilot_transcripts
@@ -47,9 +48,9 @@ BUILTIN_SOURCES: dict[str, dict[str, str | None]] = {
     },
     "cursor": {
         "label": "Cursor",
-        "adapter": "generic",
+        "adapter": "cursor",
         "path_setting": "cursor_history",
-        "metadata_note": "Cursor transcript activity can be imported from local JSON or JSONL history files when readable on disk.",
+        "metadata_note": "Cursor transcript activity can be imported from local Cursor agent transcript JSONL files.",
         "summary_template": "{project_name} includes work that was discussed or explored through Cursor sessions.",
         "checkpoint_note": "Only transcript files newer than the last imported Cursor timestamp are scanned.",
         "metadata_source_suffix": " and Cursor transcript history",
@@ -107,4 +108,6 @@ def scan_source_activities(spec: SourceSpec, *, since_timestamp: str | None = No
         return scan_codex_sessions(spec.base_dir, since_timestamp=since_timestamp)
     if spec.adapter == "copilot":
         return scan_copilot_transcripts(spec.base_dir, since_timestamp=since_timestamp)
+    if spec.adapter == "cursor":
+        return scan_cursor_transcripts(spec.base_dir, since_timestamp=since_timestamp)
     return scan_generic_transcripts(spec.base_dir, since_timestamp=since_timestamp)

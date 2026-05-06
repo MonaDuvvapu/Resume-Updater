@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from .copilot import _sanitize_summary, infer_project_from_file_path
+from .copilot import _latest_event_timestamp, _mtime_timestamp, _sanitize_summary, infer_project_from_file_path
 from .copilot import _is_newer_timestamp, _path_modified_after
 from .paths import CODEX_HISTORY_DIR
 
@@ -93,8 +93,9 @@ def scan_codex_sessions(
             continue
 
         project_name, project_path = inferred
-        start_time = str(session_meta.get("timestamp", ""))
-        if not _is_newer_timestamp(start_time, since_timestamp):
+        session_start_time = str(session_meta.get("timestamp", ""))
+        activity_time = _latest_event_timestamp(events, fallback=session_start_time) or _mtime_timestamp(session_path)
+        if not _is_newer_timestamp(activity_time, since_timestamp):
             continue
         messages = _extract_user_messages(events)
         summary = _sanitize_summary(_choose_summary_seed(messages))
@@ -104,7 +105,8 @@ def scan_codex_sessions(
                 "project_name": project_name,
                 "project_path": project_path,
                 "transcript_path": str(session_path),
-                "start_time": start_time,
+                "start_time": activity_time,
+                "session_start_time": session_start_time,
                 "summary": summary,
                 "cwd": cwd,
             }

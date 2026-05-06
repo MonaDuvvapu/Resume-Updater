@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import getpass
 import plistlib
+import platform
 import subprocess
 import sys
 from pathlib import Path
@@ -42,6 +43,8 @@ def build_launch_agent_payload() -> dict[str, object]:
 
 
 def install_launch_agent(load_now: bool = False) -> tuple[Path, str | None]:
+    if platform.system() != "Darwin":
+        raise RuntimeError("launchd launch agents are only supported on macOS.")
     ensure_directories()
     LAUNCH_AGENTS_DIR.mkdir(parents=True, exist_ok=True)
     payload = build_launch_agent_payload()
@@ -64,7 +67,11 @@ def install_launch_agent(load_now: bool = False) -> tuple[Path, str | None]:
 
 def main() -> int:
     load_now = "--load-now" in sys.argv[1:]
-    plist_path, load_error = install_launch_agent(load_now=load_now)
+    try:
+        plist_path, load_error = install_launch_agent(load_now=load_now)
+    except RuntimeError as exc:
+        print(str(exc))
+        return 1
     print(f"Installed launch agent at {plist_path}")
     print(f"User: {getpass.getuser()}")
     if load_now and load_error:

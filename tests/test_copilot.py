@@ -108,6 +108,50 @@ class CopilotTests(unittest.TestCase):
         self.assertEqual(len(activities), 1)
         self.assertEqual(activities[0]["transcript_path"], str(new_path))
 
+    def test_scan_copilot_transcripts_picks_up_continued_chat_in_same_file(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            transcript_dir = Path(temp_dir) / "abc123" / "GitHub.copilot-chat" / "transcripts"
+            transcript_dir.mkdir(parents=True)
+            transcript_path = transcript_dir / "continued.jsonl"
+            transcript_path.write_text(
+                "\n".join(
+                    [
+                        json.dumps(
+                            {
+                                "type": "session.start",
+                                "timestamp": "2026-04-20T10:00:00Z",
+                                "data": {"startTime": "2026-04-20T10:00:00Z"},
+                            }
+                        ),
+                        json.dumps(
+                            {
+                                "type": "user.message",
+                                "timestamp": "2026-04-21T14:30:00Z",
+                                "data": {"content": "Added a new feature in the same Copilot chat."},
+                            }
+                        ),
+                        json.dumps(
+                            {
+                                "type": "tool.execution_start",
+                                "timestamp": "2026-04-21T14:30:05Z",
+                                "data": {
+                                    "arguments": {
+                                        "filePath": "/Users/sduvvapu/Library/CloudStorage/OneDrive-St.JudeChildren'sResearchHospital/Desktop/Projects/Dec 2025/demo/src/new.py"
+                                    }
+                                },
+                            }
+                        ),
+                    ]
+                )
+                + "\n"
+            )
+            mtime = datetime(2026, 4, 21, 14, 30, 5, tzinfo=timezone.utc).timestamp()
+            os.utime(transcript_path, (mtime, mtime))
+            activities = scan_copilot_transcripts(Path(temp_dir), since_timestamp="2026-04-21T12:00:00Z")
+        self.assertEqual(len(activities), 1)
+        self.assertEqual(activities[0]["transcript_path"], str(transcript_path))
+        self.assertEqual(activities[0]["start_time"], "2026-04-21T14:30:05Z")
+
 
 if __name__ == "__main__":
     unittest.main()

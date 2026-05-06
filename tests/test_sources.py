@@ -18,7 +18,7 @@ from resume_pointers.sources import build_source_spec, iter_enabled_sources  # n
 class SourceRegistryTests(unittest.TestCase):
     def test_build_source_spec_for_generic_source_uses_convention(self) -> None:
         spec = build_source_spec("cursor")
-        self.assertEqual(spec.adapter, "generic")
+        self.assertEqual(spec.adapter, "cursor")
         self.assertEqual(spec.path_setting, "cursor_history")
 
     def test_iter_enabled_sources_uses_temp_config(self) -> None:

@@ -25,20 +25,36 @@ class CliTests(unittest.TestCase):
         shutil.copyfile(CANONICAL_STORE, temp_store)
         return temp_store
 
-    def _temp_generic_source_dir(self) -> Path:
+    def _temp_cursor_source_dir(self) -> Path:
         temp_dir = tempfile.TemporaryDirectory()
         self.addCleanup(temp_dir.cleanup)
-        source_dir = Path(temp_dir.name) / "cursor"
-        source_dir.mkdir()
-        transcript = source_dir / "session.json"
+        source_dir = Path(temp_dir.name) / "projects"
+        transcript_dir = source_dir / "demo" / "agent-transcripts" / "chat-1"
+        transcript_dir.mkdir(parents=True)
+        transcript = transcript_dir / "chat-1.jsonl"
         transcript.write_text(
-            json.dumps(
-                {
-                    "timestamp": "2026-04-21T12:00:00Z",
-                    "message": "Please summarize this project work.",
-                    "filePath": "/Users/sduvvapu/Library/CloudStorage/OneDrive-St.JudeChildren'sResearchHospital/Desktop/Projects/Dec 2025/demo/src/app.py",
-                }
+            "\n".join(
+                [
+                    json.dumps({"role": "user", "message": {"content": [{"type": "text", "text": "Please summarize this project work."}]}}),
+                    json.dumps(
+                        {
+                            "role": "assistant",
+                            "message": {
+                                "content": [
+                                    {
+                                        "type": "tool_use",
+                                        "name": "Read",
+                                        "input": {
+                                            "path": "/Users/sduvvapu/Library/CloudStorage/OneDrive-St.JudeChildren'sResearchHospital/Desktop/Projects/Dec 2025/demo/src/app.py"
+                                        },
+                                    }
+                                ]
+                            },
+                        }
+                    ),
+                ]
             )
+            + "\n"
         )
         return source_dir
 
@@ -134,8 +150,8 @@ class CliTests(unittest.TestCase):
         self.assertIn("codex", output)
         self.assertIn("copilot", output)
 
-    def test_scan_source_reads_generic_source_activity(self) -> None:
-        source_dir = self._temp_generic_source_dir()
+    def test_scan_source_reads_cursor_source_activity(self) -> None:
+        source_dir = self._temp_cursor_source_dir()
         buffer = io.StringIO()
         with contextlib.redirect_stdout(buffer):
             exit_code = main(["scan-source", "cursor", "--base-dir", str(source_dir)])
@@ -144,12 +160,12 @@ class CliTests(unittest.TestCase):
         self.assertIn("demo", output)
         self.assertIn("Activities: 1", output)
 
-    def test_import_source_updates_store_for_generic_source(self) -> None:
-        source_dir = self._temp_generic_source_dir()
+    def test_import_source_updates_store_for_cursor_source(self) -> None:
+        source_dir = self._temp_cursor_source_dir()
         store_path = self._temp_store()
         buffer = io.StringIO()
         with contextlib.redirect_stdout(buffer):
-            exit_code = main(["--store", str(store_path), "import-source", "cursor", "--base-dir", str(source_dir)])
+            exit_code = main(["--store", str(store_path), "import-source", "cursor", "--base-dir", str(source_dir), "--full-scan"])
         self.assertEqual(exit_code, 0)
         payload = json.loads(store_path.read_text())
         checkpoint = payload["source_checkpoints"]["sources"]["cursor"]

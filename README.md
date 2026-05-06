@@ -10,19 +10,39 @@ The project is designed to be:
 
 ## Quick Start
 
+macOS / Linux:
+
 ```bash
 git clone <your-repo-url>
 cd resume-pointers
 ./start.sh
 ```
 
-`./start.sh` will:
-- create `config/config.json` from `config/config.example.json` if needed
+Windows PowerShell:
+
+```powershell
+git clone <your-repo-url>
+cd resume-pointers
+.\start.ps1
+```
+
+The bootstrap script will:
+- create `.venv` if needed
+- install or refresh the local Python dependencies into `.venv`
+- walk first-time users through an interactive setup for:
+  - the generated output folder
+  - which local coding assistants to scan
+  - the local history path for each enabled source
+- create `config/config.json` if needed
 - create `data/canonical_store.json` from `data/canonical_store.template.json` if needed
 - validate the canonical store
 - build the derived JSON views and Word documents
 
-After that, edit `config/config.json` for your machine and source paths.
+After that, you can still edit `config/config.json` by hand, or rerun:
+
+```bash
+python scripts/init_project.py --interactive --reconfigure
+```
 
 ## Layout
 
@@ -64,6 +84,7 @@ These files are intentionally local and should stay out of git:
 - `config/config.json`
 - `data/canonical_store.json`
 - `generated/`
+- `.local/`
 
 Tracked templates:
 - `config/config.example.json`
@@ -71,9 +92,10 @@ Tracked templates:
 
 ## Workflow
 
-1. Update `config/config.json` if your machine paths or enabled sources differ
+1. Run `./start.sh` and pick an output folder plus the local source paths you want scanned
+   On Windows, use `.\start.ps1`.
 2. Import or maintain your local `data/canonical_store.json`
-3. Run `python3 scripts/build_outputs.py`
+3. Run `python scripts/build_outputs.py`
 4. Review the generated files under `generated/`
 
 For new AI coding tools, the intended setup is config-driven:
@@ -81,7 +103,7 @@ For new AI coding tools, the intended setup is config-driven:
 ```json
 {
   "paths": {
-    "cursor_history": "~/Library/Application Support/Cursor/User/workspaceStorage",
+    "cursor_history": "~/.cursor/projects",
     "claude_code_history": "~/.claude/projects"
   },
   "sources": {
@@ -92,11 +114,11 @@ For new AI coding tools, the intended setup is config-driven:
 
 If the enabled source is a built-in source name such as `cursor` or `claude_code`, the daily runner will automatically use the matching adapter. If the source name is unknown but you provide a `<source_name>_history` path, the project will fall back to the generic JSON/JSONL transcript adapter.
 
-## Important Rules
+## Operating Model
 
 - Treat `data/canonical_store.json` as authoritative.
 - Treat `config/config.json` as the place for machine-specific paths and enabled sources.
-- Treat everything under `generated/` as derived output.
+- Treat everything under `generated/` as derived output and therefore gitignored.
 - Treat the template files as publishable scaffolding, not your live personal data.
 - Prefer updating canonical data and rebuilding instead of editing generated files by hand.
 
@@ -104,35 +126,36 @@ If the enabled source is a built-in source name such as `cursor` or `claude_code
 
 ```bash
 ./start.sh
-python3 scripts/init_project.py
-python3 scripts/build_outputs.py
-python3 scripts/augment_canonical_store.py
-python3 scripts/cli.py validate
-python3 scripts/cli.py summary
-python3 scripts/cli.py show-source-paths
-python3 scripts/cli.py scan-source cursor --use-checkpoint
-python3 scripts/cli.py import-source claude_code
-python3 scripts/cli.py list-projects
-python3 scripts/cli.py list-skills
-python3 scripts/cli.py show-project gpfslim
-python3 scripts/cli.py show-skill "OAuth and OIDC"
-python3 scripts/cli.py search-bullets gpfs --role "Systems Engineer"
-python3 scripts/cli.py list-runs
-python3 scripts/cli.py list-checkpoints
-python3 scripts/cli.py add-run 2026-04-20 success "Rebuilt documents" --change "Imported Copilot activity"
-python3 scripts/cli.py add-bullet "Systems Engineer" strongest gpfslim "/abs/path/to/gpfslim" "Designed a shared GPFS service pattern for HPC applications."
-python3 scripts/cli.py add-project-note gpfslim "/abs/path/to/gpfslim" architecture_notes "FastAPI service wraps GPFS REST operations for Kubernetes consumers."
-python3 scripts/cli.py add-skill-topic GPFS fundamentals "policy language"
-python3 scripts/cli.py scan-codex --use-checkpoint
-python3 scripts/cli.py import-codex
-python3 scripts/cli.py scan-copilot --use-checkpoint
-python3 scripts/cli.py import-copilot
-python3 scripts/cli.py --help
-python3 scripts/cli.py import-codex --help
-python3 scripts/mcp_server.py
-python3 scripts/run_daily_if_needed.py
-python3 scripts/install_launch_agent.py
-python3 scripts/mcp_server.py
+python scripts/init_project.py
+python scripts/init_project.py --interactive --reconfigure
+python scripts/build_outputs.py
+python scripts/augment_canonical_store.py
+python scripts/cli.py validate
+python scripts/cli.py summary
+python scripts/cli.py show-source-paths
+python scripts/cli.py scan-source cursor --use-checkpoint
+python scripts/cli.py import-source claude_code
+python scripts/cli.py list-projects
+python scripts/cli.py list-skills
+python scripts/cli.py show-project gpfslim
+python scripts/cli.py show-skill "OAuth and OIDC"
+python scripts/cli.py search-bullets gpfs --role "Systems Engineer"
+python scripts/cli.py list-runs
+python scripts/cli.py list-checkpoints
+python scripts/cli.py add-run 2026-04-20 success "Rebuilt documents" --change "Imported Copilot activity"
+python scripts/cli.py add-bullet "Systems Engineer" strongest gpfslim "/abs/path/to/gpfslim" "Designed a shared GPFS service pattern for HPC applications."
+python scripts/cli.py add-project-note gpfslim "/abs/path/to/gpfslim" architecture_notes "FastAPI service wraps GPFS REST operations for Kubernetes consumers."
+python scripts/cli.py add-skill-topic GPFS fundamentals "policy language"
+python scripts/cli.py scan-codex --use-checkpoint
+python scripts/cli.py import-codex
+python scripts/cli.py scan-copilot --use-checkpoint
+python scripts/cli.py import-copilot
+python scripts/cli.py --help
+python scripts/cli.py import-codex --help
+python scripts/mcp_server.py
+python scripts/run_daily_if_needed.py
+python scripts/install_launch_agent.py
+python scripts/mcp_server.py
 resume-pointers --help
 make validate
 make build
@@ -160,16 +183,21 @@ The build path validates the canonical store before generating outputs.
   - Includes write-oriented helpers for automation runs, resume bullets, project notes, and skill topics.
   - This is the preferred layer to build future automation updates and CLI features on top of.
 
-## GitHub Copilot Support
+## Source Adapters
 
 - `src/resume_pointers/copilot.py`
   - Discovers local GitHub Copilot Chat transcript JSONL files under VS Code `workspaceStorage`.
   - Infers touched projects from absolute file paths inside tool calls.
   - Supports `scan-copilot` for inspection and `import-copilot` for adding Copilot-backed project evidence into the canonical store.
 
+- `src/resume_pointers/cursor.py`
+  - Discovers local Cursor agent transcript JSONL files under `~/.cursor/projects`.
+  - Prefers real workspace file paths and falls back to the Cursor workspace identifier when only internal paths are present.
+  - Supports `scan-source cursor` and `import-source cursor`.
+
 - `src/resume_pointers/generic_source.py`
   - Scans generic JSON and JSONL transcript files for timestamps, project paths, and message content.
-  - This is the fallback path used for built-in generic sources like `cursor` and `claude_code`, and for any future enabled source that follows the `<source_name>_history` config convention.
+  - This is the fallback path used for generic configured sources such as `claude_code`, and for any future enabled source that follows the `<source_name>_history` config convention.
 
 ## Codex Support
 
@@ -224,12 +252,11 @@ Initial tool surface:
   - If it already ran today, it exits cleanly without rewriting the store again.
 
 - `scripts/install_launch_agent.py`
-  - Installs a `launchd` agent at `~/Library/LaunchAgents/com.sduvvapu.resume-pointers.daily.plist`
+  - Optional macOS-only helper for local scheduling.
+  - Installs a `launchd` agent at `~/Library/LaunchAgents/<label>.plist`
   - Configures `RunAtLoad` so the workflow runs when the laptop is first turned on or you first log in.
   - Also schedules the configured morning run from `config/config.json` for mornings when the laptop is already on.
   - Writes stdout/stderr to `generated/logs/launchd_stdout.log` and `generated/logs/launchd_stderr.log`
   - Pass `--load-now` if you want to try loading the agent into the current login session immediately.
 
-## Why This Exists
-
-The previous setup duplicated project, role, skill, and automation data across multiple top-level JSON files and scripts. This structure reduces drift, makes automation updates more reliable, and gives the project a cleaner path toward a CLI or MCP layer later.
+If you are on Windows, treat the `launchd` integration as not applicable. The core import/build workflow is cross-platform; the scheduled startup automation is currently macOS-first.

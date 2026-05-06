@@ -100,6 +100,82 @@ class InitProjectTests(unittest.TestCase):
 
         self.assertIn("copilot", config["sources"]["enabled"])
 
+    def test_initialize_local_workspace_interactive_creates_config_from_answers(self) -> None:
+        with tempfile.TemporaryDirectory() as temp_dir:
+            root = Path(temp_dir)
+            (root / "config").mkdir()
+            (root / "data").mkdir()
+            (root / "config" / "config.example.json").write_text(
+                json.dumps(
+                    {
+                        "paths": {
+                            "codex_history": "~/.codex/sessions",
+                            "copilot_workspace_storage": "~/Library/Application Support/Code/User/workspaceStorage",
+                            "cursor_history": "~/.cursor/projects",
+                            "claude_code_history": "~/.claude/projects",
+                            "output_dir": "generated",
+                        },
+                        "sources": {
+                            "enabled": ["codex", "copilot"],
+                        },
+                    }
+                )
+            )
+            (root / "data" / "canonical_store.template.json").write_text(
+                json.dumps(
+                    {
+                        "metadata": {"owner": "Your Name", "last_updated": "1970-01-01", "source": "test", "notes": []},
+                        "resume": {"notes": [], "roles": []},
+                        "project_details": {"notes": [], "projects": []},
+                        "skills_topics": {"notes": [], "skills": []},
+                        "automation_log": {"notes": [], "automation_id": "resume-pointers-daily", "runs": []},
+                        "source_checkpoints": {"notes": [], "sources": {}}
+                    }
+                )
+            )
+
+            original = os.environ.get("RESUME_POINTERS_CONFIG")
+            os.environ["RESUME_POINTERS_CONFIG"] = str(root / "config" / "config.json")
+            reset_config_cache()
+            try:
+                from resume_pointers import init_project as init_module
+
+                init_module.ROOT = root
+                init_module.CONFIG_DIR = root / "config"
+                init_module.CONFIG_FILE = root / "config" / "config.json"
+                init_module.CONFIG_EXAMPLE_FILE = root / "config" / "config.example.json"
+                init_module.DATA_DIR = root / "data"
+                init_module.DOCS_DIR = root / "docs"
+                init_module.GENERATED_DIR = root / "generated"
+                init_module.CANONICAL_TEMPLATE = root / "data" / "canonical_store.template.json"
+                init_module.CANONICAL_STORE = root / "data" / "canonical_store.json"
+
+                answers = iter(
+                    [
+                        "custom-output",
+                        "y",
+                        "/tmp/codex-history",
+                        "n",
+                        "y",
+                        "/tmp/cursor-history",
+                        "n",
+                    ]
+                )
+                changes = initialize_local_workspace(interactive=True, prompt_fn=lambda _prompt: next(answers))
+                config = json.loads((root / "config" / "config.json").read_text())
+            finally:
+                if original is None:
+                    os.environ.pop("RESUME_POINTERS_CONFIG", None)
+                else:
+                    os.environ["RESUME_POINTERS_CONFIG"] = original
+                reset_config_cache()
+
+        self.assertTrue(any("interactive setup" in change for change in changes))
+        self.assertEqual(config["paths"]["output_dir"], "custom-output")
+        self.assertEqual(config["paths"]["codex_history"], "/tmp/codex-history")
+        self.assertEqual(config["paths"]["cursor_history"], "/tmp/cursor-history")
+        self.assertEqual(config["sources"]["enabled"], ["codex", "cursor"])
+
 
 if __name__ == "__main__":
     unittest.main()

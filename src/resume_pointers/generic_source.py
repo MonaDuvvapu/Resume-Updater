@@ -6,8 +6,10 @@ from typing import Any
 
 from .copilot import (
     _extract_messages,
+    _latest_event_timestamp,
     _is_newer_timestamp,
     _load_transcript,
+    _mtime_timestamp,
     _parse_timestamp,
     _path_modified_after,
     _sanitize_summary,
@@ -109,6 +111,9 @@ def scan_generic_transcripts(base_dir: Path, *, since_timestamp: str | None = No
         if isinstance(payload, list):
             messages.extend(_extract_messages(payload, "user.message"))
             messages.extend(_extract_messages(payload, "assistant.message"))
+            activity_time = _latest_event_timestamp(payload)
+        else:
+            activity_time = ""
 
         normalized_paths: list[str] = []
         for candidate in path_candidates:
@@ -119,7 +124,7 @@ def scan_generic_transcripts(base_dir: Path, *, since_timestamp: str | None = No
 
         candidate_times = [timestamp for timestamp in timestamps if _parse_timestamp(timestamp)]
         candidate_times.sort()
-        activity_time = candidate_times[-1] if candidate_times else ""
+        activity_time = activity_time or (candidate_times[-1] if candidate_times else "") or _mtime_timestamp(transcript_path)
         if activity_time and not _is_newer_timestamp(activity_time, since_timestamp):
             continue
 

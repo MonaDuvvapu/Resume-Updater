@@ -49,6 +49,33 @@ def _path_modified_after(path: Path, since_timestamp: str | None) -> bool:
     return modified > since_dt
 
 
+def _mtime_timestamp(path: Path) -> str:
+    try:
+        modified = datetime.fromtimestamp(path.stat().st_mtime, tz=timezone.utc)
+    except OSError:
+        return ""
+    return modified.isoformat().replace("+00:00", "Z")
+
+
+def _latest_event_timestamp(events: list[dict[str, Any]], fallback: str = "") -> str:
+    timestamps: list[str] = []
+    if fallback:
+        timestamps.append(fallback)
+    for event in events:
+        top_level = event.get("timestamp")
+        if isinstance(top_level, str) and _parse_timestamp(top_level):
+            timestamps.append(top_level)
+        data = event.get("data")
+        if isinstance(data, dict):
+            for key in ("timestamp", "startTime", "time", "createdAt", "updatedAt"):
+                value = data.get(key)
+                if isinstance(value, str) and _parse_timestamp(value):
+                    timestamps.append(value)
+    if not timestamps:
+        return ""
+    return max(timestamps, key=lambda value: _parse_timestamp(value) or datetime.min.replace(tzinfo=timezone.utc))
+
+
 def discover_copilot_transcripts(
     base_dir: Path = COPILOT_WORKSPACE_STORAGE,
     *,
@@ -196,7 +223,8 @@ def scan_copilot_transcripts(
                 break
         if not start_time:
             start_time = str(events[0].get("timestamp", ""))
-        if not _is_newer_timestamp(start_time, since_timestamp):
+        activity_time = _latest_event_timestamp(events, fallback=start_time) or _mtime_timestamp(transcript_path)
+        if not _is_newer_timestamp(activity_time, since_timestamp):
             continue
 
         project_map: dict[str, dict[str, Any]] = {}
@@ -211,7 +239,8 @@ def scan_copilot_transcripts(
                     "project_name": project_name,
                     "project_path": project_path,
                     "transcript_path": str(transcript_path),
-                    "start_time": start_time,
+                    "start_time": activity_time,
+                    "session_start_time": start_time,
                     "summary": summary,
                     "file_paths": [],
                 },

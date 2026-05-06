@@ -10,3 +10,6 @@ data/canonical_store.json
 
 # Generated artifacts
 generated/
+
+# Local planning / scratch notes
+.local/

@@ -21,7 +21,7 @@ DEFAULT_CONFIG: dict[str, Any] = {
         "launch_agents_dir": "~/Library/LaunchAgents",
     },
     "launch_agent": {
-        "label": "com.sduvvapu.resume-pointers.daily",
+        "label": "com.resume-pointers.daily",
         "run_at_load": True,
         "schedule": {
             "hour": 8,
